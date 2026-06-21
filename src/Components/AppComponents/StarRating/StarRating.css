@@ -1,0 +1,27 @@
+.stars {
+   display: inline-flex;
+   gap: 4px;
+}
+
+.stars__star {
+   background: none;
+   border: none;
+   padding: 0 2px;
+   cursor: pointer;
+   font-size: 1.8rem;
+   line-height: 1;
+   color: var(--border-strong);
+   transition: color 0.12s ease, transform 0.12s ease;
+}
+.stars__star:hover {
+   transform: scale(1.12);
+}
+.stars__star.is-on {
+   color: var(--primary);
+}
+.stars__star.is-readonly {
+   cursor: default;
+}
+.stars__star.is-readonly:hover {
+   transform: none;
+}

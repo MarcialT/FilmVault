@@ -1,0 +1,43 @@
+:root {
+
+   --bg: #0c0d14;
+   --bg-2: #11121c;
+   --surface: #181a27;
+   --surface-2: #20223200;
+   --surface-solid: #202232;
+   --surface-hover: #262a3d;
+
+   --text: #f3f4fb;
+   --text-dim: #b9bdd0;
+   --text-muted: #7f859d;
+
+   --primary: #f5c518;
+   --primary-rgb: 245, 197, 24;
+   --primary-contrast: #14151c;
+   --primary-shade: #d9ad08;
+   --accent: #6d6cff;
+   --accent-rgb: 109, 108, 255;
+
+   --success: #2ecc71;
+   --warning: #f39c12;
+   --danger: #ff5a5f;
+   --danger-shade: #e04146;
+
+   --border: #262a3d;
+   --border-strong: #353a52;
+
+   --radius-sm: 8px;
+   --radius: 12px;
+   --radius-lg: 18px;
+   --radius-pill: 999px;
+
+   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+   --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+   --shadow-glow: 0 0 0 1px rgba(var(--primary-rgb), 0.35), 0 8px 30px rgba(var(--primary-rgb), 0.12);
+
+   --grad-hero: radial-gradient(1200px 500px at 50% -10%, rgba(var(--primary-rgb), 0.16), transparent 60%);
+   --grad-card: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0));
+
+   --nav-height: 64px;
+   --maxw: 1200px;
+}

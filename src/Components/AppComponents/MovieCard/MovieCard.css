@@ -1,0 +1,112 @@
+.mcard {
+   cursor: pointer;
+   display: flex;
+   flex-direction: column;
+   gap: 10px;
+   border-radius: var(--radius);
+   transition: transform 0.16s ease;
+}
+.mcard:hover {
+   transform: translateY(-4px);
+}
+
+.mcard__poster {
+   position: relative;
+   aspect-ratio: 2 / 3;
+   border-radius: var(--radius);
+   overflow: hidden;
+   background: var(--surface);
+   border: 1px solid var(--border);
+   box-shadow: var(--shadow-sm);
+}
+.mcard:hover .mcard__poster {
+   box-shadow: var(--shadow-glow);
+   border-color: rgba(var(--primary-rgb), 0.4);
+}
+
+.mcard__img {
+   width: 100%;
+   height: 100%;
+   object-fit: cover;
+   position: relative;
+   z-index: 1;
+}
+
+.mcard__placeholder {
+   position: absolute;
+   inset: 0;
+   display: grid;
+   place-items: center;
+   background: linear-gradient(160deg, var(--surface-hover), var(--bg-2));
+   color: var(--text-muted);
+}
+.mcard__placeholder span {
+   font-family: var(--font-display);
+   font-weight: 700;
+   font-size: 3rem;
+   opacity: 0.5;
+}
+
+.mcard__rating {
+   position: absolute;
+   z-index: 2;
+   left: 8px;
+   bottom: 8px;
+   padding: 3px 9px;
+   border-radius: var(--radius-pill);
+   background: rgba(12, 13, 20, 0.82);
+   color: var(--primary);
+   font-size: 0.78rem;
+   font-weight: 700;
+   backdrop-filter: blur(4px);
+}
+
+.mcard__bookmark {
+   position: absolute;
+   z-index: 2;
+   top: 8px;
+   right: 8px;
+   width: 34px;
+   height: 34px;
+   display: grid;
+   place-items: center;
+   border: none;
+   border-radius: 50%;
+   cursor: pointer;
+   color: #fff;
+   background: rgba(12, 13, 20, 0.7);
+   backdrop-filter: blur(4px);
+   transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+.mcard__bookmark:hover {
+   transform: scale(1.08);
+   background: rgba(12, 13, 20, 0.92);
+}
+.mcard__bookmark.is-saved {
+   color: var(--primary-contrast);
+   background: var(--primary);
+}
+.mcard__bookmark.is-saved svg path {
+   fill: var(--primary-contrast);
+}
+
+.mcard__body {
+   display: flex;
+   flex-direction: column;
+   gap: 2px;
+   padding: 0 2px;
+}
+.mcard__title {
+   font-size: 0.94rem;
+   font-weight: 600;
+   color: var(--text);
+   line-height: 1.25;
+   display: -webkit-box;
+   -webkit-line-clamp: 2;
+   -webkit-box-orient: vertical;
+   overflow: hidden;
+}
+.mcard__year {
+   font-size: 0.82rem;
+   color: var(--text-muted);
+}

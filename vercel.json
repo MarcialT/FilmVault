@@ -1,0 +1,9 @@
+{
+   "$schema": "https://openapi.vercel.sh/vercel.json",
+   "buildCommand": "node scripts/build-vercel.mjs",
+   "outputDirectory": "dist-static",
+   "installCommand": "npm install",
+   "rewrites": [
+      { "source": "/((?!.*\\.).*)", "destination": "/App/index.html" }
+   ]
+}

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dist-static/
+.vercel/
+src/bundles/
+.env
+.DS_Store
+*.log

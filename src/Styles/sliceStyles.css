@@ -1,0 +1,148 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap");
+
+:root {
+   --font-display: "Poppins", system-ui, sans-serif;
+   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* {
+   box-sizing: border-box;
+}
+
+h1, h2, h3, h4 {
+   font-family: var(--font-display);
+   margin: 0;
+   line-height: 1.15;
+}
+
+p {
+   margin: 0;
+}
+
+a {
+   color: var(--accent);
+   text-decoration: none;
+}
+
+button {
+   font-family: inherit;
+}
+
+img {
+   display: block;
+   max-width: 100%;
+}
+
+.fv-container {
+   width: 100%;
+   max-width: var(--maxw);
+   margin: 0 auto;
+   padding: 0 24px;
+}
+
+.fv-btn {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   gap: 8px;
+   border: 1px solid transparent;
+   border-radius: var(--radius-pill);
+   padding: 10px 18px;
+   font-size: 0.92rem;
+   font-weight: 600;
+   cursor: pointer;
+   transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+   white-space: nowrap;
+}
+.fv-btn:active {
+   transform: translateY(1px);
+}
+.fv-btn--primary {
+   background: var(--primary);
+   color: var(--primary-contrast);
+}
+.fv-btn--primary:hover {
+   background: var(--primary-shade);
+}
+.fv-btn--ghost {
+   background: transparent;
+   color: var(--text);
+   border-color: var(--border-strong);
+}
+.fv-btn--ghost:hover {
+   background: var(--surface-hover);
+}
+.fv-btn--danger {
+   background: transparent;
+   color: var(--danger);
+   border-color: rgba(255, 90, 95, 0.4);
+}
+.fv-btn--danger:hover {
+   background: rgba(255, 90, 95, 0.12);
+}
+.fv-btn:disabled {
+   opacity: 0.45;
+   cursor: not-allowed;
+}
+
+.fv-chip {
+   display: inline-flex;
+   align-items: center;
+   gap: 6px;
+   padding: 5px 12px;
+   border-radius: var(--radius-pill);
+   background: var(--surface-solid);
+   border: 1px solid var(--border);
+   color: var(--text-dim);
+   font-size: 0.8rem;
+}
+
+.fv-spinner {
+   width: 38px;
+   height: 38px;
+   border-radius: 50%;
+   border: 3px solid var(--border-strong);
+   border-top-color: var(--primary);
+   animation: fv-spin 0.8s linear infinite;
+   margin: 48px auto;
+}
+@keyframes fv-spin {
+   to { transform: rotate(360deg); }
+}
+
+.fv-section-title {
+   font-size: 1.35rem;
+   font-weight: 700;
+   color: var(--text);
+   display: flex;
+   align-items: center;
+   gap: 10px;
+   margin: 0 0 16px;
+}
+
+.fv-empty {
+   text-align: center;
+   color: var(--text-muted);
+   padding: 56px 16px;
+   border: 1px dashed var(--border-strong);
+   border-radius: var(--radius-lg);
+}
+
+.fv-grid {
+   display: grid;
+   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+   gap: 20px;
+}
+
+*::-webkit-scrollbar {
+   width: 10px;
+   height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+   background: var(--border-strong);
+   border-radius: var(--radius-pill);
+   border: 2px solid var(--bg);
+}
+*::-webkit-scrollbar-thumb:hover {
+   background: var(--text-muted);
+}
