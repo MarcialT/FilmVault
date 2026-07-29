@@ -1,4 +1,5 @@
 import { getCollections, watchCollections, unwatch } from '/utils/vault.js';
+import { supabase } from '/utils/supabaseClient.js';
 
 const LINKS = [
    { label: 'Descubrir', path: '/' },
@@ -11,11 +12,17 @@ export default class TopNav extends HTMLElement {
       slice.attachTemplate(this);
       this.$brand = this.querySelector('.topnav__brand');
       this.$links = this.querySelector('.topnav__links');
+      this.$email = this.querySelector('.topnav__email');
+      this.$logout = this.querySelector('.topnav__logout');
       slice.controller.setComponentProps(this, props);
    }
 
-   init() {
+   async init() {
       const current = window.location.pathname;
+
+      const { data } = await supabase.auth.getSession();
+      this.$email.textContent = data.session?.user?.email || '';
+      this.$logout.addEventListener('click', () => supabase.auth.signOut());
 
       this.$brand.addEventListener('click', (e) => {
          e.preventDefault();

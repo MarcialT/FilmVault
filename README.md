@@ -56,6 +56,14 @@ hace de proxy hacia TMDB (así la API key nunca viaja al navegador).
    plano (`initVault` en [`utils/vault.js`](src/utils/vault.js)). Si el
    backend no responde, sigues pudiendo navegar con los datos locales.
 
+### Cuenta de usuario
+
+FilmVault usa **Supabase Auth** (email + contraseña) — no hay modo anónimo.
+La primera vez, entra a `/login`, pestaña **Crear cuenta**. Si tu proyecto de
+Supabase tiene activa la confirmación de email (por defecto), revisa tu correo
+antes de poder iniciar sesión. La URL y la clave pública de Supabase están en
+[`src/utils/supabaseClient.js`](src/utils/supabaseClient.js).
+
 ---
 
 ## 🚀 Desplegar en Vercel
@@ -124,7 +132,10 @@ La navegación es 100 % cliente mediante el **Router de Slice.js**
 - **Estado global** → `ContextManager` (`slice.context`), contexto `vault`
   con cache local en `localStorage` (offline-first) y **persistencia real en
   PostgreSQL** vía el backend en [`../FilmVault-Backend`](../FilmVault-Backend/README.md).
-  Las colecciones se siembran la primera vez que un `x-user-id` nuevo llega al servidor.
+  Las colecciones se siembran la primera vez que una cuenta nueva llega al servidor.
+- **Autenticación** → Supabase Auth (email + contraseña). El JWT de sesión
+  viaja como `Authorization: Bearer` en cada request; el backend lo verifica
+  contra Supabase antes de leer/escribir los datos de ese usuario.
 - **API externa** → un **componente de tipo Service** (`TmdbService`) encapsula
   los 4 endpoints de TMDB de la propuesta, consumidos a través del proxy del
   backend (la API key de TMDB vive solo en el servidor).
@@ -183,8 +194,8 @@ El backend vive en un proyecto hermano, [`../FilmVault-Backend`](../FilmVault-Ba
 - [x] **Borrado en cascada**: al sacar una película del vault se elimina su reseña.
 - [x] Reactividad en vivo (badge del nav, estado de tarjetas) vía `watch` con limpieza.
 - [x] Componentes reutilizables: `TopNav`, `MovieCard`, `StarRating`, `Modal`.
-- [x] Backend propio (Express + PostgreSQL) con usuarios anónimos por dispositivo
-      (`x-user-id`), proxy de TMDB y despliegue en Railway + Supabase.
+- [x] Backend propio (Express + PostgreSQL) con cuentas reales vía Supabase
+      Auth, proxy de TMDB y despliegue en Railway + Supabase.
 
 ## 🔜 Mejoras futuras (fuera del alcance de la propuesta)
 

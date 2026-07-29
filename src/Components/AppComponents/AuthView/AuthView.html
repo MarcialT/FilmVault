@@ -1,0 +1,40 @@
+<div class="auth">
+   <div class="auth__card">
+      <div class="auth__brand">
+         <span class="auth__logo" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="32" height="32">
+               <rect width="64" height="64" rx="14" fill="#f5c518" />
+               <g fill="#14151c">
+                  <rect x="10" y="22" width="44" height="24" rx="3" />
+               </g>
+               <g fill="#f5c518">
+                  <rect x="14" y="26" width="6" height="4" rx="1" />
+                  <rect x="26" y="38" width="6" height="4" rx="1" />
+                  <rect x="44" y="26" width="6" height="4" rx="1" />
+               </g>
+            </svg>
+         </span>
+         <span class="auth__name">Film<span class="auth__name-accent">Vault</span></span>
+      </div>
+
+      <div class="auth__tabs">
+         <button type="button" class="auth__tab is-active" data-mode="login">Entrar</button>
+         <button type="button" class="auth__tab" data-mode="signup">Crear cuenta</button>
+      </div>
+
+      <form class="auth__form">
+         <label class="auth__label">
+            Correo
+            <input class="auth__input" type="email" name="email" autocomplete="email" required />
+         </label>
+         <label class="auth__label">
+            Contraseña
+            <input class="auth__input" type="password" name="password" autocomplete="current-password" required minlength="6" />
+         </label>
+         <p class="auth__error"></p>
+         <button type="submit" class="fv-btn fv-btn--primary auth__submit">Entrar</button>
+      </form>
+
+      <p class="auth__hint"></p>
+   </div>
+</div>

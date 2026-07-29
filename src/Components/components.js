@@ -4,6 +4,7 @@ const components = {
    VaultView: 'AppComponents',
    MovieDetailView: 'AppComponents',
    NotFoundView: 'AppComponents',
+   AuthView: 'AppComponents',
 
    TopNav: 'AppComponents',
    MovieCard: 'AppComponents',

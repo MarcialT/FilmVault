@@ -1,0 +1,113 @@
+.auth {
+   min-height: 100vh;
+   display: grid;
+   place-items: center;
+   padding: 24px;
+}
+
+.auth__card {
+   width: 100%;
+   max-width: 380px;
+   padding: 32px 28px;
+   background: var(--surface-solid);
+   border: 1px solid var(--border-strong);
+   border-radius: var(--radius-lg);
+   box-shadow: var(--shadow);
+}
+
+.auth__brand {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   gap: 10px;
+   margin-bottom: 24px;
+}
+.auth__name {
+   font-family: var(--font-display);
+   font-weight: 700;
+   font-size: 1.4rem;
+   letter-spacing: -0.02em;
+   color: var(--text);
+}
+.auth__name-accent {
+   color: var(--primary);
+}
+
+.auth__tabs {
+   display: flex;
+   background: var(--bg-2);
+   border: 1px solid var(--border);
+   border-radius: var(--radius-pill);
+   padding: 4px;
+   margin-bottom: 22px;
+}
+.auth__tab {
+   flex: 1;
+   border: none;
+   background: transparent;
+   color: var(--text-dim);
+   font-weight: 600;
+   font-size: 0.9rem;
+   padding: 9px 0;
+   border-radius: var(--radius-pill);
+   cursor: pointer;
+   transition: background 0.16s ease, color 0.16s ease;
+}
+.auth__tab.is-active {
+   background: var(--primary);
+   color: var(--primary-contrast);
+}
+
+.auth__form {
+   display: flex;
+   flex-direction: column;
+   gap: 14px;
+}
+.auth__label {
+   display: flex;
+   flex-direction: column;
+   gap: 6px;
+   font-size: 0.85rem;
+   color: var(--text-dim);
+   font-weight: 600;
+}
+.auth__input {
+   padding: 11px 13px;
+   border-radius: var(--radius);
+   border: 1px solid var(--border-strong);
+   background: var(--bg-2);
+   color: var(--text);
+   font-size: 0.95rem;
+   font-family: var(--font-body);
+   outline: none;
+   transition: border-color 0.16s ease;
+}
+.auth__input:focus {
+   border-color: var(--primary);
+}
+
+.auth__error {
+   margin: 0;
+   color: var(--danger);
+   font-size: 0.85rem;
+   min-height: 1em;
+}
+.auth__error:empty {
+   display: none;
+}
+
+.auth__submit {
+   width: 100%;
+   margin-top: 4px;
+}
+.auth__submit:disabled {
+   opacity: 0.6;
+   cursor: wait;
+}
+
+.auth__hint {
+   margin: 18px 0 0;
+   text-align: center;
+   color: var(--text-muted);
+   font-size: 0.82rem;
+}

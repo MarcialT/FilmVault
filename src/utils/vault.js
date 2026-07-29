@@ -37,7 +37,7 @@ function mergeServerState(local, remote) {
    };
 }
 
-async function syncFromServer() {
+export async function syncFromServer() {
    try {
       const remote = await apiFetch('/api/state');
       if (remote) commit((local) => mergeServerState(local, remote));
@@ -85,7 +85,7 @@ function persistCollection(collection) {
 }
 
 function persistMovie(movie) {
-   persist('/api/movies', { method: 'POST', body: movie });
+   return persist('/api/movies', { method: 'POST', body: movie });
 }
 
 const key = (id) => String(id);

@@ -1,3 +1,5 @@
+import { getAccessToken } from '/utils/supabaseClient.js';
+
 // URL del backend de FilmVault. En local apunta al servidor Express en :4000.
 // Antes de desplegar en Vercel, reemplaza PROD_BACKEND por la URL que te da
 // Railway (ej: 'https://filmvault-backend-production.up.railway.app').
@@ -24,23 +26,18 @@ function resolveApiBase() {
 
 export const API_BASE = resolveApiBase();
 
-const USER_ID_KEY = 'filmvault_uid';
-
-export function getUserId() {
-   let id = localStorage.getItem(USER_ID_KEY);
-   if (!id) {
-      id = crypto.randomUUID();
-      localStorage.setItem(USER_ID_KEY, id);
-   }
-   return id;
-}
-
 export async function apiFetch(path, { method = 'GET', body } = {}) {
+   // La identidad ya no la elige el cliente (antes: un UUID autogenerado en
+   // x-user-id, aceptado sin verificación) — viaja el JWT real de la sesión
+   // de Supabase Auth, y el backend lo valida contra Supabase en cada request.
+   const token = await getAccessToken();
+   if (!token) throw new Error('No hay sesión activa.');
+
    const res = await fetch(`${API_BASE}${path}`, {
       method,
       headers: {
          'Content-Type': 'application/json',
-         'x-user-id': getUserId(),
+         Authorization: `Bearer ${token}`,
       },
       body: body !== undefined ? JSON.stringify(body) : undefined,
    });
