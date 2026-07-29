@@ -197,3 +197,31 @@
       height: 200px;
    }
 }
+
+@media (max-width: 480px) {
+   /* A 140px la sinopsis quedaba en una columna de ~2-3 palabras por línea,
+      incómoda de leer: en telefonos angostos el poster pasa a estar centrado
+      arriba y la info ocupa el ancho completo debajo. */
+   .detail__main {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      margin-top: -56px;
+      gap: 14px;
+   }
+   .detail__poster {
+      width: 130px;
+   }
+   .detail__info {
+      padding-top: 0;
+      text-align: center;
+   }
+   .detail__facts,
+   .detail__genres,
+   .detail__chips {
+      justify-content: center;
+   }
+   .detail__overview {
+      text-align: left;
+      max-width: 100%;
+   }
+}

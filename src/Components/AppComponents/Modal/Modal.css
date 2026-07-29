@@ -121,12 +121,14 @@ slice-modal.is-open .modal__dialog {
 
 .modal__swatches {
    display: flex;
-   gap: 10px;
+   gap: 12px;
    flex-wrap: wrap;
 }
 .modal__swatch {
-   width: 30px;
-   height: 30px;
+   /* 30px quedaba por debajo del objetivo táctil mínimo recomendado (~44px
+      iOS/48dp Material), fácil de fallar al elegir color desde el teléfono. */
+   width: 40px;
+   height: 40px;
    padding: 0;
    border-radius: 50%;
    border: 2px solid transparent;

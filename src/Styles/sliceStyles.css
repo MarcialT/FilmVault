@@ -134,6 +134,19 @@ img {
    gap: 20px;
 }
 
+@media (max-width: 520px) {
+   /* minmax(160px, 1fr) con el padding del container solo alcanzaba para 1
+      columna en telefonos angostos, dejando una tarjeta gigante en vez de una
+      grilla — se fija a 2 columnas explicitas para que siempre quepan. */
+   .fv-container {
+      padding: 0 16px;
+   }
+   .fv-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+   }
+}
+
 *::-webkit-scrollbar {
    width: 10px;
    height: 10px;

@@ -189,8 +189,17 @@
    .vault__head {
       flex-wrap: wrap;
    }
+   /* Sin flex-wrap aquí, .vcol__actions nunca llegaba a bajar de línea (el
+      order:3/flex-basis:100% de abajo no hace nada en un contenedor que no
+      envuelve): el texto de .vcol__meta quedaba aplastado en una columna
+      vertical ilegible junto a los botones Editar/Duplicar/Eliminar. */
+   .vcol__head {
+      flex-wrap: wrap;
+   }
    .vcol__actions {
       order: 3;
       flex-basis: 100%;
+      flex-wrap: wrap;
+      margin-top: 6px;
    }
 }
