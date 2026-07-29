@@ -28,10 +28,25 @@ export function initVault() {
    syncFromServer();
 }
 
+// El servidor es la fuente de verdad, pero no queremos pisar cambios locales
+// que el usuario hizo en la ventana entre el primer render y que resuelva este
+// fetch (ej: crea una colección justo antes de que llegue la respuesta): en vez
+// de reemplazar todo el estado, se fusiona conservando lo local que el servidor
+// todavía no conoce.
+function mergeServerState(local, remote) {
+   const remoteIds = new Set(remote.collections.map((c) => c.id));
+   const localOnlyCollections = local.collections.filter((c) => !remoteIds.has(c.id));
+   return {
+      collections: [...remote.collections, ...localOnlyCollections],
+      reviews: { ...local.reviews, ...remote.reviews },
+      movies: { ...local.movies, ...remote.movies },
+   };
+}
+
 async function syncFromServer() {
    try {
       const remote = await apiFetch('/api/state');
-      if (remote) commit(() => remote);
+      if (remote) commit((local) => mergeServerState(local, remote));
    } catch (err) {
       slice.logger?.logWarning?.(
          'vault',
