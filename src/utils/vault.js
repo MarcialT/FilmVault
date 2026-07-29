@@ -1,4 +1,5 @@
 import { uuid, nowISO } from '/utils/format.js';
+import { apiFetch } from '/utils/apiConfig.js';
 
 const CTX = 'vault';
 
@@ -24,6 +25,19 @@ export function initVault() {
    if (!slice.context.has(CTX)) {
       slice.context.create(CTX, seedState(), { persist: true, storageKey: 'filmvault_state' });
    }
+   syncFromServer();
+}
+
+async function syncFromServer() {
+   try {
+      const remote = await apiFetch('/api/state');
+      if (remote) commit(() => remote);
+   } catch (err) {
+      slice.logger?.logWarning?.(
+         'vault',
+         `No se pudo sincronizar con el servidor (${err.message}). Usando datos locales.`
+      );
+   }
 }
 
 function state() {
@@ -32,6 +46,31 @@ function state() {
 
 function commit(updater) {
    slice.context.setState(CTX, updater);
+}
+
+function persist(path, options) {
+   apiFetch(path, options).catch((err) => {
+      slice.logger?.logError?.('vault', `Fallo al sincronizar con el servidor: ${err.message}`);
+   });
+}
+
+function persistCollection(collection) {
+   if (!collection) return;
+   persist('/api/collections', {
+      method: 'POST',
+      body: {
+         id: collection.id,
+         name: collection.name,
+         description: collection.description,
+         color: collection.color,
+         coverMovieId: collection.coverMovieId,
+         createdAt: collection.createdAt,
+      },
+   });
+}
+
+function persistMovie(movie) {
+   persist('/api/movies', { method: 'POST', body: movie });
 }
 
 const key = (id) => String(id);
@@ -55,6 +94,7 @@ export function createCollection(name, description = '', color = null) {
       movieIds: [],
    };
    commit((prev) => ({ ...prev, collections: [...prev.collections, collection] }));
+   persistCollection(collection);
    return collection;
 }
 
@@ -63,6 +103,7 @@ export function updateCollection(id, patch) {
       ...prev,
       collections: prev.collections.map((c) => (c.id === id ? { ...c, ...patch } : c)),
    }));
+   persistCollection(getCollection(id));
 }
 
 function nextCopyName(base) {
@@ -90,7 +131,18 @@ export function duplicateCollection(id) {
       collections.splice(i < 0 ? collections.length : i + 1, 0, copy);
       return { ...prev, collections };
    });
+   persistCollection(copy);
+   copy.movieIds.forEach((movieId) => {
+      persist(`/api/collections/${copy.id}/movies`, { method: 'POST', body: { movieId } });
+   });
    return copy;
+}
+
+function persistOrder() {
+   persist('/api/collections/reorder', {
+      method: 'POST',
+      body: { order: getCollections().map((c) => c.id) },
+   });
 }
 
 export function moveCollection(id, dir) {
@@ -102,6 +154,7 @@ export function moveCollection(id, dir) {
       [collections[i], collections[j]] = [collections[j], collections[i]];
       return { ...prev, collections };
    });
+   persistOrder();
 }
 
 export function getCollectionCoverMovie(col) {
@@ -129,12 +182,14 @@ export function deleteCollection(id) {
             orphaned.forEach((mid) => {
                delete reviews[mid];
                delete movies[mid];
+               persist(`/api/reviews/${mid}`, { method: 'DELETE' });
             });
          }
       }
 
       return { ...prev, collections, reviews, movies };
    });
+   persist(`/api/collections/${id}`, { method: 'DELETE' });
 }
 
 export function cacheMovie(movie) {
@@ -148,6 +203,7 @@ export function cacheMovie(movie) {
       vote_average: movie.vote_average || 0,
    };
    commit((prev) => ({ ...prev, movies: { ...prev.movies, [id]: minimal } }));
+   persistMovie(minimal);
 }
 
 export function getCachedMovie(id) {
@@ -179,6 +235,7 @@ export function addMovieToCollection(collectionId, movie) {
          c.id === collectionId && !c.movieIds.includes(id) ? { ...c, movieIds: [...c.movieIds, id] } : c
       ),
    }));
+   persist(`/api/collections/${collectionId}/movies`, { method: 'POST', body: { movieId: id } });
 }
 
 export function removeMovieFromCollection(collectionId, movieId) {
@@ -199,6 +256,10 @@ export function removeMovieFromCollection(collectionId, movieId) {
 
       return { ...prev, collections, reviews, movies };
    });
+   persist(`/api/collections/${collectionId}/movies/${id}`, { method: 'DELETE' });
+   if (!isSavedAnywhere(id)) {
+      persist(`/api/reviews/${id}`, { method: 'DELETE' });
+   }
 }
 
 export function toggleMovieInCollection(collectionId, movie) {
@@ -224,6 +285,7 @@ export function saveReview(movieId, { rating, comment }) {
          : { id: uuid(), movieId: id, rating, comment, createdAt: now, updatedAt: now };
       return { ...prev, reviews: { ...prev.reviews, [id]: review } };
    });
+   persist(`/api/reviews/${id}`, { method: 'PUT', body: { rating, comment } });
    return getReview(id);
 }
 
@@ -234,6 +296,7 @@ export function deleteReview(movieId) {
       delete reviews[id];
       return { ...prev, reviews };
    });
+   persist(`/api/reviews/${id}`, { method: 'DELETE' });
 }
 
 export function watchVault(component, callback, selector) {

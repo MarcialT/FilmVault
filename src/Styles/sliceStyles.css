@@ -146,3 +146,55 @@ img {
 *::-webkit-scrollbar-thumb:hover {
    background: var(--text-muted);
 }
+
+:focus-visible {
+   outline: 2px solid var(--primary);
+   outline-offset: 2px;
+   border-radius: var(--radius-sm);
+}
+
+.fv-btn--primary {
+   background-image: linear-gradient(135deg, var(--primary) 0%, #ffd95e 100%);
+   box-shadow: 0 6px 18px rgba(var(--primary-rgb), 0.28);
+}
+.fv-btn--primary:hover {
+   background-image: linear-gradient(135deg, var(--primary-shade) 0%, var(--primary) 100%);
+   box-shadow: 0 8px 22px rgba(var(--primary-rgb), 0.4);
+}
+
+@keyframes fv-rise {
+   from {
+      opacity: 0;
+      transform: translateY(14px);
+   }
+   to {
+      opacity: 1;
+      transform: translateY(0);
+   }
+}
+
+.fv-grid > *,
+.disc-section,
+.vcol,
+.fv-empty {
+   animation: fv-rise 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.fv-grid > *:nth-child(n + 2) { animation-delay: 0.03s; }
+.fv-grid > *:nth-child(n + 4) { animation-delay: 0.06s; }
+.fv-grid > *:nth-child(n + 6) { animation-delay: 0.09s; }
+.fv-grid > *:nth-child(n + 8) { animation-delay: 0.12s; }
+.fv-grid > *:nth-child(n + 10) { animation-delay: 0.15s; }
+
+.mcard__img {
+   animation: fv-rise 0.3s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .fv-grid > *,
+   .disc-section,
+   .vcol,
+   .fv-empty,
+   .mcard__img {
+      animation: none;
+   }
+}

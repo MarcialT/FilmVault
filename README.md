@@ -36,16 +36,25 @@ Luego abre **http://localhost:3001** en el navegador.
 | `npm run component:create` | Genera un componente nuevo (carpeta `.js/.html/.css` + registro). |
 | `npm run browse` / `npm run get` | Explora / instala componentes de la librería visual oficial. |
 
-### Datos reales de películas (opcional)
+### Backend (obligatorio para datos reales y colecciones persistentes)
 
-Al arrancar, FilmVault funciona en **modo demo** con películas de ejemplo
-incluidas, así la app nunca se ve vacía. Para usar datos reales de **TMDB**:
+Desde esta versión, FilmVault **ya no llama a TMDB directamente ni guarda solo
+en `localStorage`**: todo pasa por el backend en
+[`../FilmVault-Backend`](../FilmVault-Backend), que persiste en PostgreSQL y
+hace de proxy hacia TMDB (así la API key nunca viaja al navegador).
 
-1. Crea una cuenta gratis en <https://www.themoviedb.org/>.
-2. Entra en **Settings → API** y solicita una **API Key** (es gratis e inmediato).
-3. Pega tu clave en [`src/Components/Service/TmdbService/tmdb.config.js`](src/Components/Service/TmdbService/tmdb.config.js)
-   (campo `apiKey`).
-4. Recarga la página: el buscador, populares y tendencias usarán la API real.
+1. Levanta el backend (ver el README de `FilmVault-Backend`):
+   ```bash
+   cd ../FilmVault-Backend
+   npm install && npm run migrate && npm run dev   # http://localhost:4000
+   ```
+2. En [`src/utils/apiConfig.js`](src/utils/apiConfig.js), la constante
+   `API_BASE` ya apunta a `http://localhost:4000` cuando corres en
+   `localhost` — no necesitas tocar nada para desarrollo local.
+3. `localStorage` sigue usándose como **cache/offline-first**: la app arranca
+   con el último estado conocido y se sincroniza con el backend en segundo
+   plano (`initVault` en [`utils/vault.js`](src/utils/vault.js)). Si el
+   backend no responde, sigues pudiendo navegar con los datos locales.
 
 ---
 
@@ -55,6 +64,16 @@ FilmVault es una SPA de front-end, así que se despliega como **sitio estático*
 El proyecto ya trae [`vercel.json`](vercel.json) y un script
 [`scripts/build-vercel.mjs`](scripts/build-vercel.mjs) que ensambla la salida
 (`dist-static/` = la app + el runtime de Slice.js).
+
+**Antes de desplegar**, edita
+[`src/utils/apiConfig.js`](src/utils/apiConfig.js) y reemplaza la URL de
+producción por la que te dé Railway al desplegar el backend:
+
+```js
+export const API_BASE = LOCAL_HOSTS.has(window.location.hostname)
+   ? 'http://localhost:4000'
+   : 'https://TU-BACKEND.up.railway.app'; // <- pon aquí tu URL real de Railway
+```
 
 **Opción A — CLI (la más rápida, sin necesidad de Git):**
 
@@ -67,9 +86,8 @@ npx vercel --prod   # publica la versión de producción y te da la URL final
 en <https://vercel.com/new> impórtalo y haz *Deploy* (Vercel detecta `vercel.json`
 automáticamente).
 
-> Si quieres **datos reales** en el sitio publicado, pega tu API Key de TMDB en
-> `tmdb.config.js` **antes** de desplegar (queda incluida en el build). Sin clave,
-> el sitio se publica igual en modo demo.
+> Recuerda además agregar la URL final de Vercel a la variable `CORS_ORIGIN`
+> del backend en Railway, o el navegador bloqueará las peticiones por CORS.
 
 ---
 
@@ -102,9 +120,12 @@ La navegación es 100 % cliente mediante el **Router de Slice.js**
 - **Componentes** → todo es un componente de Slice.js (`slice.build`,
   `attachTemplate`, `init`, `props`, `customElements.define`).
 - **Estado global** → `ContextManager` (`slice.context`), contexto `vault`
-  **persistido en `localStorage`**. Las colecciones se siembran la primera vez.
+  con cache local en `localStorage` (offline-first) y **persistencia real en
+  PostgreSQL** vía el backend en [`../FilmVault-Backend`](../FilmVault-Backend/README.md).
+  Las colecciones se siembran la primera vez que un `x-user-id` nuevo llega al servidor.
 - **API externa** → un **componente de tipo Service** (`TmdbService`) encapsula
-  los 4 endpoints de TMDB de la propuesta, con respaldo a datos de ejemplo.
+  los 4 endpoints de TMDB de la propuesta, consumidos a través del proxy del
+  backend (la API key de TMDB vive solo en el servidor).
 - **Router** → 3 vistas navegables + ruta con parámetro dinámico (`/movie/${id}`).
 - **Stack (uuid / date-fns)** → su función se cubre con APIs nativas del navegador
   (`crypto.randomUUID()` e `Intl.DateTimeFormat`) en [utils/format.js](src/utils/format.js).
@@ -127,14 +148,17 @@ FilmVault/
     ├── sliceConfig.json      # configuración del framework
     ├── Themes/Slice.css      # tema (design tokens)
     ├── Styles/sliceStyles.css# estilos base + utilidades
-    ├── utils/                # vault (estado), format, images, ui, services, modals
+    ├── utils/                # vault (estado+sync), apiConfig (fetch al backend), format, images, ui, services, modals
     └── Components/
         ├── components.js     # registro de componentes
         ├── AppComponents/    # DiscoverView, VaultView, MovieDetailView, NotFoundView,
         │                     # TopNav, MovieCard, StarRating, Modal
         └── Service/
-            └── TmdbService/  # API externa (+ tmdb.config.js y mockData.js)
+            └── TmdbService/  # API externa (+ tmdb.config.js, ahora apuntando al proxy del backend)
 ```
+
+El backend vive en un proyecto hermano, [`../FilmVault-Backend`](../FilmVault-Backend/README.md)
+(Node.js + Express + PostgreSQL), con su propio despliegue en Railway.
 
 > El runtime del framework Slice.js vive en `node_modules/slicejs-web-framework`
 > (instalado desde npm, flujo oficial). Todo el código propio de FilmVault está
@@ -149,15 +173,16 @@ FilmVault/
 - [x] Las **3 vistas** de la propuesta, navegables por el router (parámetro `${id}`).
 - [x] Consumo de la **API de TMDB** (populares, tendencia, búsqueda, detalle).
 - [x] **Buscador en tiempo real** con *debounce*.
-- [x] **Estado global persistente** (colecciones + reseñas + cache) con `ContextManager`.
+- [x] **Estado global persistente** (colecciones + reseñas + cache) con `ContextManager`,
+      sincronizado con un backend propio (Node.js + Express + PostgreSQL).
 - [x] **Colecciones**: crear, **editar** y eliminar mediante **modales**.
 - [x] **Reseñas**: crear, editar y eliminar (estrellas 1–5 + comentario).
 - [x] **Guardar en colección** desde la tarjeta mediante modal de acción.
 - [x] **Borrado en cascada**: al sacar una película del vault se elimina su reseña.
 - [x] Reactividad en vivo (badge del nav, estado de tarjetas) vía `watch` con limpieza.
 - [x] Componentes reutilizables: `TopNav`, `MovieCard`, `StarRating`, `Modal`.
-- [x] Modo demo con datos de ejemplo para presentar sin API key.
-- [x] Verificado con pruebas E2E en navegador (16/16) y sin errores de consola.
+- [x] Backend propio (Express + PostgreSQL) con usuarios anónimos por dispositivo
+      (`x-user-id`), proxy de TMDB y despliegue en Railway + Supabase.
 
 ## 🔜 Mejoras futuras (fuera del alcance de la propuesta)
 
