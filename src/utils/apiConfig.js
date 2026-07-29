@@ -1,11 +1,28 @@
 // URL del backend de FilmVault. En local apunta al servidor Express en :4000.
-// Antes de desplegar en Vercel, reemplaza el valor de producción por la URL
-// que te da Railway (ej: 'https://filmvault-backend-production.up.railway.app').
+// Antes de desplegar en Vercel, reemplaza PROD_BACKEND por la URL que te da
+// Railway (ej: 'https://filmvault-backend-production.up.railway.app').
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1']);
+const PROD_BACKEND = 'https://filmvault-backend-production.up.railway.app';
+const OVERRIDE_KEY = 'filmvault_api_base_override';
 
-export const API_BASE = LOCAL_HOSTS.has(window.location.hostname)
-   ? 'http://localhost:4000'
-   : 'https://filmvault-backend-production.up.railway.app';
+function resolveApiBase() {
+   if (LOCAL_HOSTS.has(window.location.hostname)) return 'http://localhost:4000';
+
+   // Sin esto, CUALQUIER dominio que no fuera localhost (un preview de Vercel,
+   // un dominio de staging) caía silenciosamente sobre el backend de
+   // producción. Con ?api_base=https://mi-backend-staging.up.railway.app se
+   // puede apuntar un build a otro backend sin tocar el código; queda
+   // recordado en localStorage para las siguientes visitas.
+   const fromQuery = new URLSearchParams(window.location.search).get('api_base');
+   if (fromQuery) {
+      localStorage.setItem(OVERRIDE_KEY, fromQuery);
+      return fromQuery;
+   }
+
+   return localStorage.getItem(OVERRIDE_KEY) || PROD_BACKEND;
+}
+
+export const API_BASE = resolveApiBase();
 
 const USER_ID_KEY = 'filmvault_uid';
 

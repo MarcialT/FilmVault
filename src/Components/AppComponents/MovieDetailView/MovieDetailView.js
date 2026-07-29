@@ -9,6 +9,8 @@ import {
    getReview,
    saveReview,
    deleteReview,
+   watchCollections,
+   unwatch,
 } from '/utils/vault.js';
 import { openConfirmModal } from '/utils/modals.js';
 
@@ -31,6 +33,24 @@ export default class MovieDetailView extends HTMLElement {
       await this.load();
    }
 
+   connectedCallback() {
+      // Sin esto, la lista de "Guardar en colección" y el estado guardado/no
+      // guardado se quedaban con la foto del primer render y nunca se
+      // refrescaban cuando el sync con el backend llegaba después (a
+      // diferencia de TopNav/MovieCard/VaultView, que sí escuchan el vault).
+      if (this._watching || !window.slice?.context?.has?.('vault')) return;
+      this._watching = true;
+      watchCollections(this, () => {
+         this.renderCollections();
+         this.renderReview();
+      });
+   }
+
+   disconnectedCallback() {
+      this._watching = false;
+      unwatch(this);
+   }
+
    async update() {
       await this.load();
    }
@@ -47,8 +67,16 @@ export default class MovieDetailView extends HTMLElement {
       this.$content.innerHTML = '';
       this.$content.appendChild(spinnerEl());
 
-      const tmdb = await getTmdb();
-      const movie = await tmdb.detail(this.getId());
+      let movie = null;
+      try {
+         const tmdb = await getTmdb();
+         movie = await tmdb.detail(this.getId());
+      } catch (err) {
+         if (token !== this._ltoken) return;
+         this.$content.innerHTML = '';
+         this.$content.appendChild(emptyEl('No pudimos cargar esta pelicula. Revisa tu conexion e intenta de nuevo.'));
+         return;
+      }
       if (token !== this._ltoken) return;
 
       if (!movie) {
@@ -193,7 +221,7 @@ export default class MovieDetailView extends HTMLElement {
             error.textContent = 'Selecciona una puntuacion (1 a 5 estrellas).';
             return;
          }
-         saveReview(this._movie.id, { rating: this._draftRating, comment: ta.value.trim() });
+         saveReview(this._movie, { rating: this._draftRating, comment: ta.value.trim() });
          this.renderReview();
       });
       actions.appendChild(save);

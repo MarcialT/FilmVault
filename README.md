@@ -66,14 +66,16 @@ El proyecto ya trae [`vercel.json`](vercel.json) y un script
 (`dist-static/` = la app + el runtime de Slice.js).
 
 **Antes de desplegar**, edita
-[`src/utils/apiConfig.js`](src/utils/apiConfig.js) y reemplaza la URL de
-producción por la que te dé Railway al desplegar el backend:
+[`src/utils/apiConfig.js`](src/utils/apiConfig.js) y reemplaza `PROD_BACKEND`
+por la URL que te dé Railway al desplegar el backend:
 
 ```js
-export const API_BASE = LOCAL_HOSTS.has(window.location.hostname)
-   ? 'http://localhost:4000'
-   : 'https://TU-BACKEND.up.railway.app'; // <- pon aquí tu URL real de Railway
+const PROD_BACKEND = 'https://TU-BACKEND.up.railway.app'; // <- pon aquí tu URL real de Railway
 ```
+
+> Para apuntar un preview/staging a otro backend sin editar código, abre el
+> sitio con `?api_base=https://mi-backend-staging.up.railway.app` una vez —
+> queda recordado en `localStorage` de ese navegador.
 
 **Opción A — CLI (la más rápida, sin necesidad de Git):**
 

@@ -5,25 +5,19 @@ const CTX = 'vault';
 
 export const COLLECTION_PALETTE = ['#f5c518', '#6d6cff', '#2ecc71', '#ff5a5f', '#f39c12', '#26c6da'];
 
-function seedState() {
-   const now = nowISO();
-   const seed = (name, description, color) => ({
-      id: uuid(), name, description, color, coverMovieId: null, createdAt: now, movieIds: [],
-   });
-   return {
-      collections: [
-         seed('Pendientes', 'Peliculas que quiero ver', '#6d6cff'),
-         seed('Vistas', 'Peliculas que ya vi', '#2ecc71'),
-         seed('Favoritas', 'Mis imprescindibles', '#f5c518'),
-      ],
-      reviews: {},
-      movies: {},
-   };
+function emptyState() {
+   return { collections: [], reviews: {}, movies: {} };
 }
 
+// Las colecciones por defecto (Pendientes/Vistas/Favoritas) las siembra el
+// backend la primera vez que ve a un usuario (ver seedDefaultCollectionsIfEmpty
+// en routes/state.js). Sembrarlas también aquí en el cliente duplicaba el set
+// completo tras el primer syncFromServer(), porque cada lado generaba sus
+// propios ids y mergeServerState no tenía forma de saber que eran "la misma"
+// colección semántica.
 export function initVault() {
    if (!slice.context.has(CTX)) {
-      slice.context.create(CTX, seedState(), { persist: true, storageKey: 'filmvault_state' });
+      slice.context.create(CTX, emptyState(), { persist: true, storageKey: 'filmvault_state' });
    }
    syncFromServer();
 }
@@ -56,15 +50,21 @@ async function syncFromServer() {
 }
 
 function state() {
-   return slice.context.getState(CTX) || seedState();
+   return slice.context.getState(CTX) || emptyState();
 }
 
 function commit(updater) {
    slice.context.setState(CTX, updater);
 }
 
+// Devuelve la promesa (ya resuelta, nunca rechazada: el error queda solo
+// logueado) para que un puñado de mutaciones puedan encadenar un segundo
+// request DESPUÉS de que el primero se asiente, sin volverse "fire and forget"
+// paralelo. Necesario porque `movies` tiene FK entrante desde collection_movies
+// y reviews: si el POST a /api/movies y el siguiente request llegan al
+// servidor fuera de orden, el segundo puede violar la FK.
 function persist(path, options) {
-   apiFetch(path, options).catch((err) => {
+   return apiFetch(path, options).catch((err) => {
       slice.logger?.logError?.('vault', `Fallo al sincronizar con el servidor: ${err.message}`);
    });
 }
@@ -150,6 +150,10 @@ export function duplicateCollection(id) {
    copy.movieIds.forEach((movieId) => {
       persist(`/api/collections/${copy.id}/movies`, { method: 'POST', body: { movieId } });
    });
+   // El backend siempre inserta colecciones nuevas al final (sort_order = max+1);
+   // localmente la copia se inserta justo después del original, así que sin esto
+   // el orden diverge y la copia "salta" al final en el siguiente sync.
+   persistOrder();
    return copy;
 }
 
@@ -208,7 +212,7 @@ export function deleteCollection(id) {
 }
 
 export function cacheMovie(movie) {
-   if (!movie || movie.id == null) return;
+   if (!movie || movie.id == null) return Promise.resolve();
    const id = key(movie.id);
    const minimal = {
       id,
@@ -218,7 +222,7 @@ export function cacheMovie(movie) {
       vote_average: movie.vote_average || 0,
    };
    commit((prev) => ({ ...prev, movies: { ...prev.movies, [id]: minimal } }));
-   persistMovie(minimal);
+   return persistMovie(minimal);
 }
 
 export function getCachedMovie(id) {
@@ -243,14 +247,18 @@ export function isSavedAnywhere(movieId) {
 
 export function addMovieToCollection(collectionId, movie) {
    const id = key(movie.id);
-   cacheMovie(movie);
    commit((prev) => ({
       ...prev,
       collections: prev.collections.map((c) =>
          c.id === collectionId && !c.movieIds.includes(id) ? { ...c, movieIds: [...c.movieIds, id] } : c
       ),
    }));
-   persist(`/api/collections/${collectionId}/movies`, { method: 'POST', body: { movieId: id } });
+   // Encadenado (no en paralelo): collection_movies.movie_id tiene FK a
+   // movies(id), así que la fila de la película debe existir en el servidor
+   // antes de intentar vincularla a la colección.
+   cacheMovie(movie).then(() =>
+      persist(`/api/collections/${collectionId}/movies`, { method: 'POST', body: { movieId: id } })
+   );
 }
 
 export function removeMovieFromCollection(collectionId, movieId) {
@@ -290,8 +298,12 @@ export function getReview(movieId) {
    return state().reviews[key(movieId)] || null;
 }
 
-export function saveReview(movieId, { rating, comment }) {
-   const id = key(movieId);
+// Recibe la película completa (no solo su id): reviews.movie_id tiene FK a
+// movies(id) en el servidor, así que hay que asegurar que la película esté
+// cacheada ahí antes de guardar la reseña (una reseña se puede crear sin
+// haber guardado la película en ninguna colección).
+export function saveReview(movie, { rating, comment }) {
+   const id = key(movie.id);
    const now = nowISO();
    commit((prev) => {
       const existing = prev.reviews[id];
@@ -300,7 +312,7 @@ export function saveReview(movieId, { rating, comment }) {
          : { id: uuid(), movieId: id, rating, comment, createdAt: now, updatedAt: now };
       return { ...prev, reviews: { ...prev.reviews, [id]: review } };
    });
-   persist(`/api/reviews/${id}`, { method: 'PUT', body: { rating, comment } });
+   cacheMovie(movie).then(() => persist(`/api/reviews/${id}`, { method: 'PUT', body: { rating, comment } }));
    return getReview(id);
 }
 
