@@ -66,41 +66,6 @@ antes de poder iniciar sesión. La URL y la clave pública de Supabase están en
 
 ---
 
-## 🚀 Desplegar en Vercel
-
-FilmVault es una SPA de front-end, así que se despliega como **sitio estático**.
-El proyecto ya trae [`vercel.json`](vercel.json) y un script
-[`scripts/build-vercel.mjs`](scripts/build-vercel.mjs) que ensambla la salida
-(`dist-static/` = la app + el runtime de Slice.js).
-
-**Antes de desplegar**, edita
-[`src/utils/apiConfig.js`](src/utils/apiConfig.js) y reemplaza `PROD_BACKEND`
-por la URL que te dé Railway al desplegar el backend:
-
-```js
-const PROD_BACKEND = 'https://TU-BACKEND.up.railway.app'; // <- pon aquí tu URL real de Railway
-```
-
-> Para apuntar un preview/staging a otro backend sin editar código, abre el
-> sitio con `?api_base=https://mi-backend-staging.up.railway.app` una vez —
-> queda recordado en `localStorage` de ese navegador.
-
-**Opción A — CLI (la más rápida, sin necesidad de Git):**
-
-```bash
-npx vercel          # primera vez: inicia sesión y crea el proyecto (acepta los valores por defecto)
-npx vercel --prod   # publica la versión de producción y te da la URL final
-```
-
-**Opción B — desde el panel de Vercel (con GitHub):** sube el repo a GitHub,
-en <https://vercel.com/new> impórtalo y haz *Deploy* (Vercel detecta `vercel.json`
-automáticamente).
-
-> Recuerda además agregar la URL final de Vercel a la variable `CORS_ORIGIN`
-> del backend en Railway, o el navegador bloqueará las peticiones por CORS.
-
----
-
 ## 🗺️ Vistas y rutas
 
 | Ruta            | Vista             | Qué hace                                                                                   |
@@ -171,7 +136,7 @@ FilmVault/
 ```
 
 El backend vive en un proyecto hermano, [`../FilmVault-Backend`](../FilmVault-Backend/README.md)
-(Node.js + Express + PostgreSQL), con su propio despliegue en Railway.
+(Node.js + Express + PostgreSQL).
 
 > El runtime del framework Slice.js vive en `node_modules/slicejs-web-framework`
 > (instalado desde npm, flujo oficial). Todo el código propio de FilmVault está
@@ -195,7 +160,7 @@ El backend vive en un proyecto hermano, [`../FilmVault-Backend`](../FilmVault-Ba
 - [x] Reactividad en vivo (badge del nav, estado de tarjetas) vía `watch` con limpieza.
 - [x] Componentes reutilizables: `TopNav`, `MovieCard`, `StarRating`, `Modal`.
 - [x] Backend propio (Express + PostgreSQL) con cuentas reales vía Supabase
-      Auth, proxy de TMDB y despliegue en Railway + Supabase.
+      Auth y proxy de TMDB.
 
 ## 🔜 Mejoras futuras (fuera del alcance de la propuesta)
 
