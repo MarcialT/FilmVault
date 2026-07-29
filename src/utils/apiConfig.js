@@ -5,7 +5,7 @@ const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1']);
 
 export const API_BASE = LOCAL_HOSTS.has(window.location.hostname)
    ? 'http://localhost:4000'
-   : 'https://TU-BACKEND.up.railway.app';
+   : 'https://filmvault-backend-production.up.railway.app';
 
 const USER_ID_KEY = 'filmvault_uid';
 
