@@ -21,6 +21,16 @@ export async function buildMovieGrid(movies, extraProps = {}) {
    return grid;
 }
 
+export async function buildMovieRow(movies, extraProps = {}) {
+   const row = document.createElement('div');
+   row.className = 'fv-row';
+   for (const movie of movies) {
+      const card = await slice.build('MovieCard', { movie, ...extraProps });
+      if (card) row.appendChild(card);
+   }
+   return row;
+}
+
 export function debounce(fn, ms = 350) {
    let t;
    return (...args) => {

@@ -3,18 +3,15 @@ import { apiFetch } from '/utils/apiConfig.js';
 
 const CTX = 'vault';
 
-export const COLLECTION_PALETTE = ['#f5c518', '#6d6cff', '#2ecc71', '#ff5a5f', '#f39c12', '#26c6da'];
-
 function emptyState() {
    return { collections: [], reviews: {}, movies: {} };
 }
 
-// Las colecciones por defecto (Pendientes/Vistas/Favoritas) las siembra el
-// backend la primera vez que ve a un usuario (ver seedDefaultCollectionsIfEmpty
-// en routes/state.js). Sembrarlas también aquí en el cliente duplicaba el set
-// completo tras el primer syncFromServer(), porque cada lado generaba sus
-// propios ids y mergeServerState no tenía forma de saber que eran "la misma"
-// colección semántica.
+// La colección "Favoritas" la siembra el backend la primera vez que ve a un
+// usuario (ver seedDefaultCollectionsIfEmpty en routes/state.js). Sembrarla
+// también aquí en el cliente duplicaba el set tras el primer syncFromServer(),
+// porque cada lado generaba sus propios ids y mergeServerState no tenía forma
+// de saber que eran "la misma" colección semántica.
 export function initVault() {
    if (!slice.context.has(CTX)) {
       slice.context.create(CTX, emptyState(), { persist: true, storageKey: 'filmvault_state' });
@@ -69,21 +66,6 @@ function persist(path, options) {
    });
 }
 
-function persistCollection(collection) {
-   if (!collection) return;
-   persist('/api/collections', {
-      method: 'POST',
-      body: {
-         id: collection.id,
-         name: collection.name,
-         description: collection.description,
-         color: collection.color,
-         coverMovieId: collection.coverMovieId,
-         createdAt: collection.createdAt,
-      },
-   });
-}
-
 function persistMovie(movie) {
    return persist('/api/movies', { method: 'POST', body: movie });
 }
@@ -96,119 +78,6 @@ export function getCollections() {
 
 export function getCollection(id) {
    return state().collections.find((c) => c.id === id) || null;
-}
-
-export function createCollection(name, description = '', color = null) {
-   const collection = {
-      id: uuid(),
-      name: (name || 'Sin nombre').trim(),
-      description: (description || '').trim(),
-      color: color || null,
-      coverMovieId: null,
-      createdAt: nowISO(),
-      movieIds: [],
-   };
-   commit((prev) => ({ ...prev, collections: [...prev.collections, collection] }));
-   persistCollection(collection);
-   return collection;
-}
-
-export function updateCollection(id, patch) {
-   commit((prev) => ({
-      ...prev,
-      collections: prev.collections.map((c) => (c.id === id ? { ...c, ...patch } : c)),
-   }));
-   persistCollection(getCollection(id));
-}
-
-function nextCopyName(base) {
-   const taken = new Set(getCollections().map((c) => c.name));
-   let name = `${base} (copia)`;
-   for (let n = 2; taken.has(name); n++) name = `${base} (copia ${n})`;
-   return name;
-}
-
-export function duplicateCollection(id) {
-   const src = getCollection(id);
-   if (!src) return null;
-   const copy = {
-      id: uuid(),
-      name: nextCopyName(src.name),
-      description: src.description,
-      color: src.color || null,
-      coverMovieId: src.coverMovieId || null,
-      createdAt: nowISO(),
-      movieIds: [...src.movieIds],
-   };
-   commit((prev) => {
-      const i = prev.collections.findIndex((c) => c.id === id);
-      const collections = [...prev.collections];
-      collections.splice(i < 0 ? collections.length : i + 1, 0, copy);
-      return { ...prev, collections };
-   });
-   persistCollection(copy);
-   copy.movieIds.forEach((movieId) => {
-      persist(`/api/collections/${copy.id}/movies`, { method: 'POST', body: { movieId } });
-   });
-   // El backend siempre inserta colecciones nuevas al final (sort_order = max+1);
-   // localmente la copia se inserta justo después del original, así que sin esto
-   // el orden diverge y la copia "salta" al final en el siguiente sync.
-   persistOrder();
-   return copy;
-}
-
-function persistOrder() {
-   persist('/api/collections/reorder', {
-      method: 'POST',
-      body: { order: getCollections().map((c) => c.id) },
-   });
-}
-
-export function moveCollection(id, dir) {
-   commit((prev) => {
-      const collections = [...prev.collections];
-      const i = collections.findIndex((c) => c.id === id);
-      const j = i + dir;
-      if (i < 0 || j < 0 || j >= collections.length) return prev;
-      [collections[i], collections[j]] = [collections[j], collections[i]];
-      return { ...prev, collections };
-   });
-   persistOrder();
-}
-
-export function getCollectionCoverMovie(col) {
-   if (!col) return null;
-   const movies = state().movies;
-   if (col.coverMovieId && movies[key(col.coverMovieId)]) return movies[key(col.coverMovieId)];
-   for (const mid of col.movieIds) {
-      const m = movies[key(mid)];
-      if (m && m.poster_path) return m;
-   }
-   return null;
-}
-
-export function deleteCollection(id) {
-   commit((prev) => {
-      const removed = prev.collections.find((c) => c.id === id);
-      const collections = prev.collections.filter((c) => c.id !== id);
-
-      let { reviews, movies } = prev;
-      if (removed) {
-         const orphaned = removed.movieIds.filter((mid) => !collections.some((c) => c.movieIds.includes(mid)));
-         if (orphaned.length) {
-            reviews = { ...prev.reviews };
-            movies = { ...prev.movies };
-            orphaned.forEach((mid) => {
-               delete reviews[mid];
-               delete movies[mid];
-               persist(`/api/reviews/${mid}`, { method: 'DELETE' });
-            });
-         }
-      }
-
-      return { ...prev, collections, reviews, movies };
-   });
-   persist(`/api/collections/${id}`, { method: 'DELETE' });
 }
 
 export function cacheMovie(movie) {
@@ -298,6 +167,27 @@ export function getReview(movieId) {
    return state().reviews[key(movieId)] || null;
 }
 
+export function getAllReviews() {
+   return Object.values(state().reviews)
+      .map((review) => ({ ...review, movie: getCachedMovie(review.movieId) }))
+      .filter((review) => review.movie);
+}
+
+export function getFavoritesCollection() {
+   return state().collections.find((c) => c.name === 'Favoritas') || null;
+}
+
+export function isFavorite(movieId) {
+   const fav = getFavoritesCollection();
+   return !!fav && fav.movieIds.includes(key(movieId));
+}
+
+export function toggleFavorite(movie) {
+   const fav = getFavoritesCollection();
+   if (!fav) return false;
+   return toggleMovieInCollection(fav.id, movie);
+}
+
 // Recibe la película completa (no solo su id): reviews.movie_id tiene FK a
 // movies(id) en el servidor, así que hay que asegurar que la película esté
 // cacheada ahí antes de guardar la reseña (una reseña se puede crear sin
@@ -316,6 +206,10 @@ export function saveReview(movie, { rating, comment }) {
    return getReview(id);
 }
 
+export function fetchCommunityReviews(movieId) {
+   return apiFetch(`/api/reviews/${movieId}`);
+}
+
 export function deleteReview(movieId) {
    const id = key(movieId);
    commit((prev) => {
@@ -332,6 +226,10 @@ export function watchVault(component, callback, selector) {
 
 export function watchCollections(component, callback) {
    return slice.context.watch(CTX, component, callback, (s) => s.collections);
+}
+
+export function watchReviews(component, callback) {
+   return slice.context.watch(CTX, component, callback, (s) => s.reviews);
 }
 
 export function unwatch(component) {

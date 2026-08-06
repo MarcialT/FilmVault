@@ -3,12 +3,12 @@ import { spinnerEl, emptyEl } from '/utils/ui.js';
 import { posterUrl, backdropUrl } from '/utils/images.js';
 import { year, rating10, formatDate } from '/utils/format.js';
 import {
-   getCollections,
-   isInCollection,
-   toggleMovieInCollection,
+   isFavorite,
+   toggleFavorite,
    getReview,
    saveReview,
    deleteReview,
+   fetchCommunityReviews,
    watchCollections,
    unwatch,
 } from '/utils/vault.js';
@@ -24,6 +24,7 @@ export default class MovieDetailView extends HTMLElement {
       this.$content = this.querySelector('.detail__content');
       slice.controller.setComponentProps(this, props);
       this._ltoken = 0;
+      this._ctoken = 0;
       this._draftRating = 0;
    }
 
@@ -34,14 +35,14 @@ export default class MovieDetailView extends HTMLElement {
    }
 
    connectedCallback() {
-      // Sin esto, la lista de "Guardar en colección" y el estado guardado/no
-      // guardado se quedaban con la foto del primer render y nunca se
-      // refrescaban cuando el sync con el backend llegaba después (a
-      // diferencia de TopNav/MovieCard/VaultView, que sí escuchan el vault).
+      // Sin esto, el estado de favorito y la reseña se quedaban con la foto
+      // del primer render y nunca se refrescaban cuando el sync con el
+      // backend llegaba después (a diferencia de TopNav/MovieCard/VaultView,
+      // que sí escuchan el vault).
       if (this._watching || !window.slice?.context?.has?.('vault')) return;
       this._watching = true;
       watchCollections(this, () => {
-         this.renderCollections();
+         this.renderFavorite();
          this.renderReview();
       });
    }
@@ -102,15 +103,16 @@ export default class MovieDetailView extends HTMLElement {
                <div class="detail__facts"></div>
                <div class="detail__genres"></div>
                <p class="detail__overview"></p>
-               <div class="detail__collections">
-                  <h3 class="fv-section-title">Guardar en coleccion</h3>
-                  <div class="detail__chips"></div>
-               </div>
+               <button class="detail__favorite fv-btn" type="button"></button>
             </div>
          </div>
          <section class="detail__review">
             <h3 class="fv-section-title">Mi reseña</h3>
             <div class="review"></div>
+         </section>
+         <section class="detail__community">
+            <h3 class="fv-section-title">Reseñas de la comunidad</h3>
+            <div class="community"></div>
          </section>`;
 
       this.$content.querySelector('.detail__back').addEventListener('click', () => {
@@ -150,35 +152,22 @@ export default class MovieDetailView extends HTMLElement {
       this.$content.querySelector('.detail__overview').textContent =
          movie.overview || 'Sin sinopsis disponible.';
 
-      this.renderCollections();
+      this.renderFavorite();
       this.renderReview();
+      this.renderCommunityReviews();
    }
 
-   renderCollections() {
-      const wrap = this.$content.querySelector('.detail__chips');
-      if (!wrap || !this._movie) return;
-      wrap.innerHTML = '';
+   renderFavorite() {
+      const btn = this.$content.querySelector('.detail__favorite');
+      if (!btn || !this._movie) return;
 
-      const collections = getCollections();
-      if (!collections.length) {
-         wrap.appendChild(emptyEl('No hay colecciones. Crea una en Mi Vault.'));
-         return;
-      }
-
-      collections.forEach((col) => {
-         const active = isInCollection(col.id, this._movie.id);
-         const chip = document.createElement('button');
-         chip.type = 'button';
-         chip.className = 'detail-chip' + (active ? ' is-active' : '');
-         chip.innerHTML = `<span class="detail-chip__tick">${active ? '✓' : '+'}</span> ${col.name}`;
-         chip.addEventListener('click', () => {
-            toggleMovieInCollection(col.id, this._movie);
-
-            this.renderCollections();
-            this.renderReview();
-         });
-         wrap.appendChild(chip);
-      });
+      const active = isFavorite(this._movie.id);
+      btn.className = 'detail__favorite fv-btn ' + (active ? 'fv-btn--primary' : 'fv-btn--ghost');
+      btn.innerHTML = active ? '★ En favoritas' : '☆ Guardar en favoritas';
+      btn.onclick = () => {
+         toggleFavorite(this._movie);
+         this.renderFavorite();
+      };
    }
 
    async renderReview() {
@@ -250,6 +239,55 @@ export default class MovieDetailView extends HTMLElement {
       }
 
       box.appendChild(actions);
+   }
+
+   async renderCommunityReviews() {
+      const box = this.$content.querySelector('.community');
+      if (!box || !this._movie) return;
+      const token = ++this._ctoken;
+      box.innerHTML = '';
+      box.appendChild(spinnerEl());
+
+      let reviews = [];
+      try {
+         reviews = await fetchCommunityReviews(this._movie.id);
+      } catch (err) {
+         if (token !== this._ctoken) return;
+         box.innerHTML = '';
+         box.appendChild(emptyEl('No pudimos cargar las reseñas de la comunidad.'));
+         return;
+      }
+      if (token !== this._ctoken) return;
+
+      box.innerHTML = '';
+      if (!reviews.length) {
+         box.appendChild(emptyEl('Todavia nadie mas ha reseñado esta pelicula.'));
+         return;
+      }
+
+      for (const review of reviews) {
+         const card = document.createElement('article');
+         card.className = 'community-review';
+
+         const head = document.createElement('div');
+         head.className = 'community-review__head';
+         const author = document.createElement('span');
+         author.className = 'community-review__author';
+         author.textContent = review.username;
+         head.appendChild(author);
+         head.appendChild(await slice.build('StarRating', { value: review.rating, readonly: true }));
+
+         const comment = document.createElement('p');
+         comment.className = 'community-review__comment';
+         comment.textContent = review.comment || 'Sin comentario.';
+
+         const date = document.createElement('span');
+         date.className = 'community-review__date';
+         date.textContent = formatDate(review.updatedAt);
+
+         card.append(head, comment, date);
+         box.appendChild(card);
+      }
    }
 }
 

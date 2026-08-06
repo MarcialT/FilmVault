@@ -1,0 +1,73 @@
+<div class="profile">
+   <div class="view-nav"></div>
+
+   <div class="fv-container profile__narrow">
+      <header class="profile__head">
+         <div class="profile__avatar-wrap">
+            <div class="profile__avatar"></div>
+            <button type="button" class="profile__avatar-edit" title="Cambiar foto" aria-label="Cambiar foto">
+               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <path
+                     d="M4 7h3l1.4-2h7.2L17 7h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linejoin="round"
+                  />
+                  <circle cx="12" cy="13" r="3.2" fill="none" stroke="currentColor" stroke-width="2" />
+               </svg>
+            </button>
+            <input type="file" class="profile__avatar-input" accept="image/png,image/jpeg,image/webp" hidden />
+         </div>
+         <div class="profile__identity">
+            <h1 class="profile__username"></h1>
+            <p class="profile__email"></p>
+            <p class="profile__since"></p>
+         </div>
+      </header>
+
+      <p class="profile__banner" hidden></p>
+
+      <section class="profile__stats">
+         <div class="profile__stat">
+            <span class="profile__stat-value" data-stat="favorites">0</span>
+            <span class="profile__stat-label">Favoritas</span>
+         </div>
+         <div class="profile__stat">
+            <span class="profile__stat-value" data-stat="reviews">0</span>
+            <span class="profile__stat-label">Reseñas</span>
+         </div>
+      </section>
+
+      <section class="disc-section">
+         <h2 class="fv-section-title">Información de la cuenta</h2>
+         <div class="profile__rows">
+            <div class="profile__row" data-row="username">
+               <div class="profile__row-text">
+                  <span class="profile__row-label">Nombre de usuario</span>
+                  <span class="profile__row-value"></span>
+               </div>
+               <button type="button" class="profile__row-edit" aria-label="Cambiar nombre de usuario">Editar</button>
+            </div>
+            <div class="profile__row" data-row="email">
+               <div class="profile__row-text">
+                  <span class="profile__row-label">Correo electrónico</span>
+                  <span class="profile__row-value"></span>
+               </div>
+               <button type="button" class="profile__row-edit" aria-label="Cambiar correo">Editar</button>
+            </div>
+            <div class="profile__row" data-row="password">
+               <div class="profile__row-text">
+                  <span class="profile__row-label">Contraseña</span>
+                  <span class="profile__row-value">••••••••</span>
+               </div>
+               <button type="button" class="profile__row-edit" aria-label="Cambiar contraseña">Editar</button>
+            </div>
+         </div>
+      </section>
+
+      <section class="disc-section profile__danger-zone">
+         <button type="button" class="fv-btn fv-btn--danger profile__logout">Cerrar sesión</button>
+      </section>
+   </div>
+</div>

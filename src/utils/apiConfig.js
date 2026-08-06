@@ -33,13 +33,18 @@ export async function apiFetch(path, { method = 'GET', body } = {}) {
    const token = await getAccessToken();
    if (!token) throw new Error('No hay sesión activa.');
 
+   // FormData (subida de archivos) necesita que el browser fije su propio
+   // Content-Type con el boundary del multipart; forzar 'application/json'
+   // aquí encima rompería el parseo en el servidor.
+   const isFormData = body instanceof FormData;
+
    const res = await fetch(`${API_BASE}${path}`, {
       method,
       headers: {
-         'Content-Type': 'application/json',
+         ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
          Authorization: `Bearer ${token}`,
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body),
    });
 
    if (!res.ok) {

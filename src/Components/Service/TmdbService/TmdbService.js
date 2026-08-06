@@ -45,12 +45,8 @@ export default class TmdbService {
       return json;
    }
 
-   async popular() {
-      return this._get('/popular');
-   }
-
-   async trending() {
-      return this._get('/trending');
+   async byProvider(providerId) {
+      return this._get(`/provider/${providerId}`);
    }
 
    async search(query) {

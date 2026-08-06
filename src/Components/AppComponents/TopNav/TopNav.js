@@ -1,4 +1,4 @@
-import { getCollections, watchCollections, unwatch } from '/utils/vault.js';
+import { getFavoritesCollection, watchCollections, unwatch } from '/utils/vault.js';
 import { supabase } from '/utils/supabaseClient.js';
 
 const LINKS = [
@@ -12,7 +12,7 @@ export default class TopNav extends HTMLElement {
       slice.attachTemplate(this);
       this.$brand = this.querySelector('.topnav__brand');
       this.$links = this.querySelector('.topnav__links');
-      this.$email = this.querySelector('.topnav__email');
+      this.$profile = this.querySelector('.topnav__profile');
       this.$logout = this.querySelector('.topnav__logout');
       slice.controller.setComponentProps(this, props);
    }
@@ -20,9 +20,8 @@ export default class TopNav extends HTMLElement {
    async init() {
       const current = window.location.pathname;
 
-      const { data } = await supabase.auth.getSession();
-      this.$email.textContent = data.session?.user?.email || '';
       this.$logout.addEventListener('click', () => supabase.auth.signOut());
+      this.$profile.addEventListener('click', () => slice.router.navigate('/profile'));
 
       this.$brand.addEventListener('click', (e) => {
          e.preventDefault();
@@ -69,9 +68,7 @@ export default class TopNav extends HTMLElement {
 
    refreshBadge() {
       if (!this.$badge) return;
-      const ids = new Set();
-      getCollections().forEach((c) => c.movieIds.forEach((id) => ids.add(id)));
-      const n = ids.size;
+      const n = getFavoritesCollection()?.movieIds.length || 0;
       this.$badge.textContent = n;
       this.$badge.style.display = n > 0 ? 'inline-flex' : 'none';
    }

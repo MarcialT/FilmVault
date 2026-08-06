@@ -6,3 +6,11 @@ export const TMDB_CONFIG = {
    apiBase: `${API_BASE}/api/tmdb`,
    imageBase: 'https://image.tmdb.org/t/p',
 };
+
+// IDs de proveedor estándar de TMDB (independientes de región).
+export const STREAMING_PROVIDERS = [
+   { id: 8, label: 'Netflix' },
+   { id: 119, label: 'Prime Video' },
+   { id: 337, label: 'Disney+' },
+   { id: 1899, label: 'HBO Max' },
+];

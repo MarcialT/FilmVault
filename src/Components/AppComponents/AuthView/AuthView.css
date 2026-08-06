@@ -5,6 +5,13 @@
    padding: 24px;
 }
 
+/* .auth__row/.auth__label/.auth__strength/.auth__checkbox set their own
+   `display`, which otherwise wins the cascade over the browser's default
+   `[hidden] { display: none }` and makes the `hidden` attribute a no-op. */
+.auth [hidden] {
+   display: none !important;
+}
+
 .auth__card {
    width: 100%;
    max-width: 380px;
@@ -58,10 +65,25 @@
    color: var(--primary-contrast);
 }
 
+.auth__subtitle {
+   margin: -6px 0 18px;
+   text-align: center;
+   color: var(--text-muted);
+   font-size: 0.82rem;
+}
+
 .auth__form {
    display: flex;
    flex-direction: column;
    gap: 14px;
+}
+.auth__row {
+   display: flex;
+   gap: 12px;
+}
+.auth__row .auth__label {
+   flex: 1;
+   min-width: 0;
 }
 .auth__label {
    display: flex;
@@ -71,7 +93,14 @@
    color: var(--text-dim);
    font-weight: 600;
 }
+.auth__label-row {
+   display: flex;
+   align-items: baseline;
+   justify-content: space-between;
+   gap: 8px;
+}
 .auth__input {
+   width: 100%;
    padding: 11px 13px;
    border-radius: var(--radius);
    border: 1px solid var(--border-strong);
@@ -81,9 +110,86 @@
    font-family: var(--font-body);
    outline: none;
    transition: border-color 0.16s ease;
+   box-sizing: border-box;
 }
 .auth__input:focus {
    border-color: var(--primary);
+}
+
+.auth__forgot-link {
+   font-size: 0.78rem;
+   font-weight: 600;
+   color: var(--primary);
+   text-decoration: none;
+   white-space: nowrap;
+}
+.auth__forgot-link:hover {
+   text-decoration: underline;
+}
+
+.auth__password-field {
+   position: relative;
+   display: flex;
+}
+.auth__password-field .auth__input {
+   padding-right: 42px;
+}
+.auth__toggle-visibility {
+   position: absolute;
+   right: 4px;
+   top: 50%;
+   transform: translateY(-50%);
+   border: none;
+   background: transparent;
+   color: var(--text-dim);
+   font-size: 1rem;
+   line-height: 1;
+   padding: 8px;
+   cursor: pointer;
+   border-radius: var(--radius);
+   opacity: 0.7;
+}
+.auth__toggle-visibility:hover {
+   opacity: 1;
+}
+.auth__toggle-visibility.is-active {
+   color: var(--primary);
+   opacity: 1;
+}
+
+.auth__password-hint {
+   margin: -4px 0 0;
+   color: var(--danger);
+   font-size: 0.76rem;
+}
+.auth__password-hint:empty {
+   display: none;
+}
+
+.auth__field-hint {
+   margin: -4px 0 0;
+   color: var(--danger);
+   font-size: 0.76rem;
+}
+.auth__field-hint:empty {
+   display: none;
+}
+.auth__field-hint.is-valid {
+   color: var(--success, #2ecc71);
+}
+
+.auth__checkbox {
+   display: flex;
+   align-items: flex-start;
+   gap: 8px;
+   font-size: 0.8rem;
+   font-weight: 400;
+   color: var(--text-dim);
+   cursor: pointer;
+}
+.auth__checkbox input {
+   margin-top: 2px;
+   accent-color: var(--primary);
 }
 
 .auth__error {
@@ -103,6 +209,17 @@
 .auth__submit:disabled {
    opacity: 0.6;
    cursor: wait;
+}
+
+.auth__back-link {
+   text-align: center;
+   font-size: 0.8rem;
+   font-weight: 600;
+   color: var(--text-dim);
+   text-decoration: none;
+}
+.auth__back-link:hover {
+   color: var(--primary);
 }
 
 .auth__hint {

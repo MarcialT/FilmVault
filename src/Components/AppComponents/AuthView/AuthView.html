@@ -18,21 +18,65 @@
       </div>
 
       <div class="auth__tabs">
-         <button type="button" class="auth__tab is-active" data-mode="login">Entrar</button>
+         <button type="button" class="auth__tab is-active" data-mode="login">Iniciar sesión</button>
          <button type="button" class="auth__tab" data-mode="signup">Crear cuenta</button>
       </div>
 
-      <form class="auth__form">
+      <p class="auth__subtitle"></p>
+
+      <form class="auth__form" novalidate>
+         <div class="auth__row auth__only-signup" hidden>
+            <label class="auth__label">
+               Nombre de usuario
+               <input class="auth__input" type="text" name="username" autocomplete="username" placeholder="ana_garcia" />
+               <span class="auth__field-hint"></span>
+            </label>
+         </div>
+
          <label class="auth__label">
-            Correo
-            <input class="auth__input" type="email" name="email" autocomplete="email" required />
+            <span class="auth__email-label-text">Correo</span>
+            <input class="auth__input" type="email" name="email" autocomplete="username" placeholder="tu@correo.com" required />
          </label>
-         <label class="auth__label">
-            Contraseña
-            <input class="auth__input" type="password" name="password" autocomplete="current-password" required minlength="6" />
+
+         <label class="auth__label auth__label--reset-only" hidden>
+            <span class="auth__label-row">
+               Nueva contraseña
+            </span>
+            <div class="auth__password-field">
+               <input class="auth__input" type="password" name="newPassword" autocomplete="new-password" />
+               <button type="button" class="auth__toggle-visibility" data-target="newPassword" aria-label="Mostrar contraseña">👁</button>
+            </div>
+            <p class="auth__password-hint"></p>
          </label>
-         <p class="auth__error"></p>
-         <button type="submit" class="fv-btn fv-btn--primary auth__submit">Entrar</button>
+
+         <label class="auth__label auth__label--password">
+            <span class="auth__label-row">
+               Contraseña
+               <a href="#" class="auth__forgot-link" data-mode="forgot">¿Olvidaste tu contraseña?</a>
+            </span>
+            <div class="auth__password-field">
+               <input class="auth__input" type="password" name="password" autocomplete="current-password" required />
+               <button type="button" class="auth__toggle-visibility" data-target="password" aria-label="Mostrar contraseña">👁</button>
+            </div>
+            <p class="auth__password-hint"></p>
+         </label>
+
+         <label class="auth__label auth__only-signup" hidden>
+            Confirmar contraseña
+            <div class="auth__password-field">
+               <input class="auth__input" type="password" name="confirmPassword" autocomplete="new-password" />
+               <button type="button" class="auth__toggle-visibility" data-target="confirmPassword" aria-label="Mostrar contraseña">👁</button>
+            </div>
+         </label>
+
+         <label class="auth__checkbox auth__only-signup" hidden>
+            <input type="checkbox" name="terms" />
+            <span>Acepto los términos de uso y la política de privacidad</span>
+         </label>
+
+         <p class="auth__error" role="alert"></p>
+         <button type="submit" class="fv-btn fv-btn--primary auth__submit">Iniciar sesión</button>
+         <a href="#" class="auth__back-link" data-mode="login" hidden>← Volver a iniciar sesión</a>
       </form>
 
       <p class="auth__hint"></p>

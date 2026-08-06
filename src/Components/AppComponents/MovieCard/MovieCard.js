@@ -1,7 +1,6 @@
 import { posterUrl } from '/utils/images.js';
 import { year, rating10 } from '/utils/format.js';
-import { isSavedAnywhere, removeMovieFromCollection, watchCollections, unwatch } from '/utils/vault.js';
-import { openSaveToCollectionModal } from '/utils/modals.js';
+import { isFavorite, toggleFavorite, removeMovieFromCollection, watchCollections, unwatch } from '/utils/vault.js';
 
 export default class MovieCard extends HTMLElement {
    static props = {
@@ -68,7 +67,8 @@ export default class MovieCard extends HTMLElement {
 
          this.$bookmark.addEventListener('click', (e) => {
             e.stopPropagation();
-            openSaveToCollectionModal(movie, () => this.refreshSaved());
+            toggleFavorite(movie);
+            this.refreshSaved();
          });
          this.refreshSaved();
       }
@@ -86,10 +86,10 @@ export default class MovieCard extends HTMLElement {
    }
 
    refreshSaved() {
-      const saved = isSavedAnywhere(this.movie?.id);
+      const saved = isFavorite(this.movie?.id);
       this.$bookmark.classList.toggle('is-saved', saved);
-      this.$bookmark.title = saved ? 'Guardada en el Vault' : 'Guardar en una coleccion';
-      this.$bookmark.setAttribute('aria-label', saved ? 'Guardada en el Vault' : 'Guardar en una coleccion');
+      this.$bookmark.title = saved ? 'Quitar de favoritas' : 'Guardar en favoritas';
+      this.$bookmark.setAttribute('aria-label', saved ? 'Quitar de favoritas' : 'Guardar en favoritas');
    }
 }
 

@@ -70,9 +70,9 @@ antes de poder iniciar sesión. La URL y la clave pública de Supabase están en
 
 | Ruta            | Vista             | Qué hace                                                                                   |
 |-----------------|-------------------|--------------------------------------------------------------------------------------------|
-| `/`             | `DiscoverView`    | Populares + tendencia semanal desde TMDB y **buscador en tiempo real**.                     |
-| `/vault`        | `VaultView`       | Lista de **colecciones** con contadores; crear / eliminar colecciones y quitar películas.   |
-| `/movie/${id}`  | `MovieDetailView` | Detalle completo + **guardar en colecciones** + **reseña personal** (crear/editar/eliminar). |
+| `/`             | `DiscoverView`    | Películas separadas por plataforma de streaming desde TMDB y **buscador en tiempo real**.   |
+| `/vault`        | `VaultView`       | Tus **películas favoritas** y todas las **reseñas** que has escrito.                        |
+| `/movie/${id}`  | `MovieDetailView` | Detalle completo + **botón de favorito** + **mi reseña** (crear/editar/eliminar) + reseñas de otros usuarios. |
 | `/404`          | `NotFoundView`    | Página para rutas inexistentes.                                                              |
 
 La navegación es 100 % cliente mediante el **Router de Slice.js**
@@ -87,8 +87,8 @@ La navegación es 100 % cliente mediante el **Router de Slice.js**
 | Entidad        | Dónde vive                                                                 |
 |----------------|---------------------------------------------------------------------------|
 | **Movie**      | Llega normalizada desde [`TmdbService`](src/Components/Service/TmdbService/TmdbService.js); se cachea en el estado para el Vault. |
-| **Collection** | Modelada en [`utils/vault.js`](src/utils/vault.js) (`id`, `name`, `description`, `createdAt`, `movieIds`). |
-| **Review**     | También en [`utils/vault.js`](src/utils/vault.js) (`id`, `movieId`, `rating` 1–5, `comment`, `createdAt`, `updatedAt`). |
+| **Favorites**  | Una única colección "Favoritas" por usuario, modelada en [`utils/vault.js`](src/utils/vault.js) (`id`, `movieIds`). |
+| **Review**     | También en [`utils/vault.js`](src/utils/vault.js) (`id`, `movieId`, `rating` 1–5, `comment`, `createdAt`, `updatedAt`); visible para cualquier usuario en el detalle de la película. |
 
 ### Requisitos del proyecto cubiertos
 
@@ -149,14 +149,13 @@ El backend vive en un proyecto hermano, [`../FilmVault-Backend`](../FilmVault-Ba
 
 - [x] Estructura de proyecto Slice.js (flujo oficial) que corre con un comando.
 - [x] Las **3 vistas** de la propuesta, navegables por el router (parámetro `${id}`).
-- [x] Consumo de la **API de TMDB** (populares, tendencia, búsqueda, detalle).
+- [x] Consumo de la **API de TMDB** (por plataforma de streaming, búsqueda, detalle).
 - [x] **Buscador en tiempo real** con *debounce*.
-- [x] **Estado global persistente** (colecciones + reseñas + cache) con `ContextManager`,
+- [x] **Estado global persistente** (favoritas + reseñas + cache) con `ContextManager`,
       sincronizado con un backend propio (Node.js + Express + PostgreSQL).
-- [x] **Colecciones**: crear, **editar** y eliminar mediante **modales**.
-- [x] **Reseñas**: crear, editar y eliminar (estrellas 1–5 + comentario).
-- [x] **Guardar en colección** desde la tarjeta mediante modal de acción.
-- [x] **Borrado en cascada**: al sacar una película del vault se elimina su reseña.
+- [x] **Favoritas**: marcar/desmarcar una película con un solo botón (tarjeta o detalle).
+- [x] **Reseñas**: crear, editar y eliminar (estrellas 1–5 + comentario), **visibles para otros usuarios**.
+- [x] **Borrado en cascada**: al quitar una película de favoritas se elimina su reseña.
 - [x] Reactividad en vivo (badge del nav, estado de tarjetas) vía `watch` con limpieza.
 - [x] Componentes reutilizables: `TopNav`, `MovieCard`, `StarRating`, `Modal`.
 - [x] Backend propio (Express + PostgreSQL) con cuentas reales vía Supabase
@@ -165,5 +164,5 @@ El backend vive en un proyecto hermano, [`../FilmVault-Backend`](../FilmVault-Ba
 ## 🔜 Mejoras futuras (fuera del alcance de la propuesta)
 
 - Paginación / *scroll* infinito y filtros por género en Discover.
-- Orden y filtros dentro de cada colección del Vault.
+- Buscar y ordenar dentro de "Mis reseñas".
 - Sincronización entre tarjetas duplicadas de la misma película.

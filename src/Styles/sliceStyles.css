@@ -134,6 +134,77 @@ img {
    gap: 20px;
 }
 
+.fv-row-wrap {
+   position: relative;
+}
+
+.fv-row {
+   display: flex;
+   gap: 20px;
+   overflow-x: auto;
+   overflow-y: hidden;
+   scroll-snap-type: x proximity;
+   -webkit-overflow-scrolling: touch;
+   scrollbar-width: none;
+   -ms-overflow-style: none;
+}
+
+.fv-row::-webkit-scrollbar {
+   display: none;
+}
+
+.fv-row > * {
+   flex: 0 0 160px;
+   scroll-snap-align: start;
+}
+
+.fv-row-arrow {
+   position: absolute;
+   top: 0;
+   bottom: 0;
+   width: 44px;
+   border: none;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   background: linear-gradient(to right, var(--bg) 0%, transparent 100%);
+   color: var(--text);
+   cursor: pointer;
+   z-index: 2;
+   transition: opacity 0.15s ease;
+}
+
+.fv-row-arrow--prev {
+   left: 0;
+}
+
+.fv-row-arrow--next {
+   right: 0;
+   background: linear-gradient(to left, var(--bg) 0%, transparent 100%);
+}
+
+.fv-row-arrow[hidden] {
+   display: none;
+}
+
+.fv-row-arrow svg {
+   width: 22px;
+   height: 22px;
+   filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.4));
+}
+
+@media (max-width: 520px) {
+   .fv-row {
+      gap: 12px;
+   }
+   .fv-row > * {
+      flex: 0 0 130px;
+   }
+   .fv-row-arrow {
+      display: none;
+   }
+}
+
 @media (max-width: 520px) {
    /* minmax(160px, 1fr) con el padding del container solo alcanzaba para 1
       columna en telefonos angostos, dejando una tarjeta gigante en vez de una
@@ -187,16 +258,22 @@ img {
 }
 
 .fv-grid > *,
+.fv-row > *,
 .disc-section,
-.vcol,
+.review-card,
 .fv-empty {
    animation: fv-rise 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
-.fv-grid > *:nth-child(n + 2) { animation-delay: 0.03s; }
-.fv-grid > *:nth-child(n + 4) { animation-delay: 0.06s; }
-.fv-grid > *:nth-child(n + 6) { animation-delay: 0.09s; }
-.fv-grid > *:nth-child(n + 8) { animation-delay: 0.12s; }
-.fv-grid > *:nth-child(n + 10) { animation-delay: 0.15s; }
+.fv-grid > *:nth-child(n + 2),
+.fv-row > *:nth-child(n + 2) { animation-delay: 0.03s; }
+.fv-grid > *:nth-child(n + 4),
+.fv-row > *:nth-child(n + 4) { animation-delay: 0.06s; }
+.fv-grid > *:nth-child(n + 6),
+.fv-row > *:nth-child(n + 6) { animation-delay: 0.09s; }
+.fv-grid > *:nth-child(n + 8),
+.fv-row > *:nth-child(n + 8) { animation-delay: 0.12s; }
+.fv-grid > *:nth-child(n + 10),
+.fv-row > *:nth-child(n + 10) { animation-delay: 0.15s; }
 
 .mcard__img {
    animation: fv-rise 0.3s ease both;
@@ -204,8 +281,9 @@ img {
 
 @media (prefers-reduced-motion: reduce) {
    .fv-grid > *,
+   .fv-row > *,
    .disc-section,
-   .vcol,
+   .review-card,
    .fv-empty,
    .mcard__img {
       animation: none;
